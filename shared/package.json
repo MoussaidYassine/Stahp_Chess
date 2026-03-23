@@ -1,0 +1,6 @@
+{
+  "name": "chess-powers-shared",
+  "version": "0.0.1",
+  "main": "./types.ts",
+  "types": "./types.ts"
+}
