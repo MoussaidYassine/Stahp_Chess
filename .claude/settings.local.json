@@ -7,7 +7,8 @@
       "Bash(node:*)",
       "Bash(curl:*)",
       "Bash(npx vite:*)",
-      "Bash(docker compose:*)"
+      "Bash(docker compose:*)",
+      "Bash(npx kill-port:*)"
     ]
   }
 }
