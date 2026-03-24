@@ -1,5 +1,6 @@
 import { db } from './schema';
-import type { CustomGame, Lobby, CustomPieceDefinition } from 'chess-powers-shared';
+import type { CustomGame, Lobby, CustomPieceDefinition, TimeControl } from 'chess-powers-shared';
+import { DEFAULT_TIME_CONTROL } from '../timeControls';
 
 // ── Row types ────────────────────────────────────────────────────────────────
 
@@ -19,6 +20,9 @@ interface LobbyRow {
   created_at: string;
   expires_at: string;
   password: string | null;
+  time_category: TimeControl['category'];
+  initial_minutes: number;
+  increment_seconds: number;
   // joined fields (may be undefined)
   cg_id?: string;
   cg_name?: string;
@@ -48,6 +52,11 @@ function rowToLobby(row: LobbyRow): Lobby {
     createdAt: row.created_at,
     expiresAt: row.expires_at,
     isLocked: row.password !== null,
+    timeControl: {
+      category: row.time_category ?? DEFAULT_TIME_CONTROL.category,
+      initialMinutes: row.initial_minutes ?? DEFAULT_TIME_CONTROL.initialMinutes,
+      incrementSeconds: row.increment_seconds ?? DEFAULT_TIME_CONTROL.incrementSeconds,
+    },
   };
 
   if (row.cg_id) {
@@ -99,6 +108,7 @@ export function createCustomGame(params: {
 const LOBBY_JOIN_SQL = `
   SELECT
     l.id, l.custom_game_id, l.created_by, l.status, l.created_at, l.expires_at, l.password,
+    l.time_category, l.initial_minutes, l.increment_seconds,
     cg.id          AS cg_id,
     cg.name        AS cg_name,
     cg.created_by  AS cg_created_by,
@@ -131,6 +141,7 @@ export function createLobby(params: {
   customGameId: string;
   createdBy: string;
   password?: string;
+  timeControl: TimeControl;
 }): Lobby {
   const now = new Date();
   const createdAt = now.toISOString();
@@ -138,9 +149,22 @@ export function createLobby(params: {
   const password = params.password ?? null;
 
   db.prepare(`
-    INSERT INTO lobbies (id, custom_game_id, created_by, status, created_at, expires_at, password)
-    VALUES (?, ?, ?, 'waiting', ?, ?, ?)
-  `).run(params.id, params.customGameId, params.createdBy, createdAt, expiresAt, password);
+    INSERT INTO lobbies (
+      id, custom_game_id, created_by, status, created_at, expires_at, password,
+      time_category, initial_minutes, increment_seconds
+    )
+    VALUES (?, ?, ?, 'waiting', ?, ?, ?, ?, ?, ?)
+  `).run(
+    params.id,
+    params.customGameId,
+    params.createdBy,
+    createdAt,
+    expiresAt,
+    password,
+    params.timeControl.category,
+    params.timeControl.initialMinutes,
+    params.timeControl.incrementSeconds,
+  );
 
   return getLobbyById(params.id)!;
 }

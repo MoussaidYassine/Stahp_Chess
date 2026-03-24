@@ -22,6 +22,14 @@ export interface CustomGame {
   createdAt: string; // ISO date string
 }
 
+export type TimeControlCategory = 'bullet' | 'blitz' | 'rapid' | 'classical';
+
+export interface TimeControl {
+  category: TimeControlCategory;
+  initialMinutes: number;
+  incrementSeconds: number;
+}
+
 export interface Lobby {
   id: string;
   customGameId: string;
@@ -31,6 +39,7 @@ export interface Lobby {
   createdAt: string;         // ISO date string
   expiresAt: string;         // createdAt + 10 min ISO string
   isLocked: boolean;
+  timeControl: TimeControl;
 }
 
 // WebSocket message protocol — includes chat_message

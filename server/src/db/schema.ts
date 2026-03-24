@@ -21,6 +21,26 @@ db.exec(`
     status         TEXT NOT NULL DEFAULT 'waiting',
     created_at     TEXT NOT NULL,
     expires_at     TEXT NOT NULL,
-    password       TEXT
+    password       TEXT,
+    time_category  TEXT NOT NULL DEFAULT 'blitz',
+    initial_minutes INTEGER NOT NULL DEFAULT 3,
+    increment_seconds INTEGER NOT NULL DEFAULT 0
   );
 `);
+
+type TableInfoRow = {
+  name: string;
+};
+
+function ensureLobbyColumn(columnName: string, alterSql: string): void {
+  const columns = db.prepare('PRAGMA table_info(lobbies)').all() as TableInfoRow[];
+  const hasColumn = columns.some((column) => column.name === columnName);
+  if (!hasColumn) {
+    db.exec(alterSql);
+  }
+}
+
+// Backfill older DBs that already had lobbies without time-control columns.
+ensureLobbyColumn('time_category', "ALTER TABLE lobbies ADD COLUMN time_category TEXT NOT NULL DEFAULT 'blitz'");
+ensureLobbyColumn('initial_minutes', 'ALTER TABLE lobbies ADD COLUMN initial_minutes INTEGER NOT NULL DEFAULT 3');
+ensureLobbyColumn('increment_seconds', 'ALTER TABLE lobbies ADD COLUMN increment_seconds INTEGER NOT NULL DEFAULT 0');

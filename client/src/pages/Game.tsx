@@ -6,6 +6,7 @@ import { initializeBoard } from '../engine/setupBoard';
 import { applyCustomPieces, boardToSnapshot } from '../engine/utils';
 import ChessBoard, { type CellSnapshot } from '../components/ChessBoard';
 import PlayerStrip from '../components/PlayerStrip';
+import { formatSeconds } from '../utils/time';
 
 export default function Game() {
   const { lobbyId } = useParams<{ lobbyId: string }>();
@@ -38,6 +39,9 @@ export default function Game() {
   const [chatMessages, setChatMessages] = useState<{ senderName: string; text: string; isMine: boolean }[]>([]);
   const [chatInput, setChatInput]       = useState('');
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const [whiteSeconds, setWhiteSeconds] = useState<number | null>(null);
+  const [blackSeconds, setBlackSeconds] = useState<number | null>(null);
+  const incrementRef = useRef<number>(0);
 
   useEffect(() => {
     const onResize = () => setWindowWidth(window.innerWidth);
@@ -67,7 +71,15 @@ export default function Game() {
   useEffect(() => {
     fetch(`/api/lobbies/${lobbyId}`)
       .then(r => r.ok ? r.json() : null)
-      .then((data: Lobby | null) => { if (data) setLobbyInfo(data); });
+      .then((data: Lobby | null) => {
+        if (data) {
+          setLobbyInfo(data);
+          const startSecs = (data.timeControl.initialMinutes ?? 3) * 60;
+          setWhiteSeconds(startSecs);
+          setBlackSeconds(startSecs);
+          incrementRef.current = data.timeControl.incrementSeconds ?? 0;
+        }
+      });
   }, [lobbyId]);
 
   useEffect(() => {
@@ -136,6 +148,14 @@ export default function Game() {
           }
 
           setCurrentTurn(nextTurn);
+          // Apply increment to the player who just moved (opposite of nextTurn)
+          if (whiteSeconds !== null && blackSeconds !== null) {
+            if (nextTurn === 'white') {
+              setBlackSeconds(s => (s !== null ? s + incrementRef.current : s));
+            } else {
+              setWhiteSeconds(s => (s !== null ? s + incrementRef.current : s));
+            }
+          }
           setSelected(null);
           setValidMoves([]);
           setBoardSnapshot(snap);
@@ -182,6 +202,32 @@ export default function Game() {
     return () => ws.close();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lobbyId, playerName, pwd]);
+  // Clock ticking
+  useEffect(() => {
+    if (!myColor || whiteSeconds === null || blackSeconds === null || gameOver) return;
+    const timer = setInterval(() => {
+      setWhiteSeconds((s) => {
+        if (currentTurn !== 'white' || s === null) return s;
+        const next = s - 1;
+        if (next <= 0) {
+          setGameOver('Black wins — Flag fall');
+          return 0;
+        }
+        return next;
+      });
+      setBlackSeconds((s) => {
+        if (currentTurn !== 'black' || s === null) return s;
+        const next = s - 1;
+        if (next <= 0) {
+          setGameOver('White wins — Flag fall');
+          return 0;
+        }
+        return next;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [currentTurn, myColor, whiteSeconds, blackSeconds, gameOver]);
+
 
   const handleSquareClick = useCallback((sq: Square) => {
     if (!boardRef.current || !myColorRef.current || gameOver) return;
@@ -265,6 +311,8 @@ export default function Game() {
   const opponentName = myColor === 'white' ? 'Black' : 'White';
   const opponentColor: Color = myColor === 'white' ? 'black' : 'white';
   const customGameId = lobbyInfo?.customGameId;
+  const initialMins = lobbyInfo?.timeControl.initialMinutes;
+  const incSecs = lobbyInfo?.timeControl.incrementSeconds;
 
   return (
     <div className="game-layout" style={{
@@ -281,6 +329,7 @@ export default function Game() {
           name={myColor ? opponentName : 'Waiting...'}
           color={myColor ? opponentColor : null}
           isActive={!isMyTurn && !!myColor && !gameOver}
+          secondsLeft={myColor ? (opponentColor === 'white' ? whiteSeconds ?? undefined : blackSeconds ?? undefined) : undefined}
         />
 
         {myColor ? (
@@ -332,7 +381,9 @@ export default function Game() {
           </div>
         )}
 
-        <PlayerStrip name={playerName} color={myColor} isActive={isMyTurn} />
+        <PlayerStrip name={playerName} color={myColor} isActive={isMyTurn} secondsLeft={
+          myColor ? (myColor === 'white' ? whiteSeconds ?? undefined : blackSeconds ?? undefined) : undefined
+        } />
       </div>
 
       {/* ── Info panel ── */}
@@ -358,6 +409,15 @@ export default function Game() {
             </span>
           </div>
         </div>
+        {/* Time control summary */}
+        {initialMins !== undefined && (
+          <div className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Time control</span>
+            <span style={{ fontSize: 14, fontWeight: 700 }}>
+              {initialMins}+{incSecs ?? 0}
+            </span>
+          </div>
+        )}
 
         {/* Game over banner */}
         {gameOver && (

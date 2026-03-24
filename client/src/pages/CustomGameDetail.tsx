@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+ 
 import { useParams, useNavigate } from 'react-router-dom';
 import type { CustomGame, Lobby } from 'chess-powers-shared';
 import PieceMovePreview from '../components/PieceMovePreview';
 import { timeRemaining } from '../utils/time';
 import { getStoredName, setStoredName } from '../utils/playerName';
+import { useEffect, useState } from 'react';
 
 export default function CustomGameDetail() {
   const { id } = useParams<{ id: string }>();
@@ -17,6 +18,8 @@ export default function CustomGameDetail() {
   const [creating, setCreating] = useState(false);
   const [tick, setTick] = useState(0);
   const [expandedCode, setExpandedCode] = useState<Set<number>>(new Set());
+  const [presets, setPresets] = useState<{ key: string; category: string; initialMinutes: number; incrementSeconds: number }[]>([]);
+  const [selectedKey, setSelectedKey] = useState<string>('3+0');
 
   useEffect(() => {
     fetch(`/api/custom-games/${id}`)
@@ -26,6 +29,18 @@ export default function CustomGameDetail() {
     fetch('/api/lobbies')
       .then(r => r.json())
       .then((data: Lobby[]) => setLobbies(data.filter(l => l.customGameId === id)));
+
+    fetch('/api/lobbies/time-controls/presets')
+      .then(r => r.json())
+      .then((data: { items: { key: string; category: string; initialMinutes: number; incrementSeconds: number }[]; default: { initialMinutes: number; incrementSeconds: number } }) => {
+        setPresets(data.items);
+        const def = data.items.find(p => p.initialMinutes === data.default.initialMinutes && p.incrementSeconds === data.default.incrementSeconds);
+        if (def) setSelectedKey(def.key);
+      })
+      .catch(() => {
+        setPresets([]);
+        setSelectedKey('3+0');
+      });
   }, [id]);
 
   useEffect(() => {
@@ -39,7 +54,7 @@ export default function CustomGameDetail() {
     setCreating(true);
     setStoredName(playerName);
     try {
-      const body: Record<string, string> = { customGameId: game.id, createdBy: playerName };
+      const body: Record<string, string> = { customGameId: game.id, createdBy: playerName, timeControlKey: selectedKey };
       if (lockLobby && lobbyPassword.trim()) body.password = lobbyPassword.trim();
       const res = await fetch('/api/lobbies', {
         method: 'POST',
@@ -181,16 +196,37 @@ export default function CustomGameDetail() {
       {/* Create Lobby */}
       <div className="card">
         <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12, color: 'var(--text)' }}>Create a Lobby</h2>
-        <div className="lobby-create-row" style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
+        <div className="lobby-create-row" style={{ display: 'flex', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
           <input
             className="input"
-            style={{ flex: 1 }}
+            style={{ flex: '1 1 240px' }}
             type="text"
             placeholder="Your name"
             value={playerName}
             onChange={e => setPlayerName(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleCreateLobby()}
           />
+          <select
+            className="input"
+            style={{ flex: '0 0 180px' }}
+            value={selectedKey}
+            onChange={e => setSelectedKey(e.target.value)}
+            aria-label="Time control"
+          >
+            {presets.length > 0 ? presets.map(p => (
+              <option key={p.key} value={p.key}>
+                {p.category} — {p.initialMinutes}+{p.incrementSeconds}
+              </option>
+            )) : (
+              <>
+                <option value="1+0">bullet — 1+0</option>
+                <option value="3+0">blitz — 3+0</option>
+                <option value="5+0">blitz — 5+0</option>
+                <option value="10+0">rapid — 10+0</option>
+                <option value="30+0">classical — 30+0</option>
+              </>
+            )}
+          </select>
           <button
             className="btn-primary"
             style={{ background: 'var(--success, #2ecc71)', minWidth: 140 }}

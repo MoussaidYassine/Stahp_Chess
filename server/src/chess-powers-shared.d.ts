@@ -26,6 +26,14 @@ declare module 'chess-powers-shared' {
     createdAt: string;
   }
 
+  export type TimeControlCategory = 'bullet' | 'blitz' | 'rapid' | 'classical';
+
+  export interface TimeControl {
+    category: TimeControlCategory;
+    initialMinutes: number;
+    incrementSeconds: number;
+  }
+
   export interface Lobby {
     id: string;
     customGameId: string;
@@ -35,6 +43,7 @@ declare module 'chess-powers-shared' {
     createdAt: string;
     expiresAt: string;
     isLocked: boolean;
+    timeControl: TimeControl;
   }
 
   export type WSMessage =

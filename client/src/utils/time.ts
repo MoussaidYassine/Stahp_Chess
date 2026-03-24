@@ -19,3 +19,11 @@ export function timeRemaining(expiresAt: string): string {
 export function isExpired(expiresAt: string): boolean {
   return new Date(expiresAt).getTime() <= Date.now();
 }
+
+/** Format plain seconds as "M:SS". Floors to 0 at negative. */
+export function formatSeconds(totalSeconds: number): string {
+  const secs = Math.max(0, Math.floor(totalSeconds));
+  const mins = Math.floor(secs / 60);
+  const rem  = secs % 60;
+  return `${mins}:${rem.toString().padStart(2, '0')}`;
+}

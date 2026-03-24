@@ -107,6 +107,9 @@ export default function LobbyDetail() {
           <p style={{ fontSize: 13, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 600, margin: 0 }}>
             {lobby!.customGame?.name ?? 'Custom Game'}
           </p>
+          <span className="badge badge-grey" style={{ fontSize: 11 }}>
+            {lobby!.timeControl.initialMinutes}+{lobby!.timeControl.incrementSeconds} {lobby!.timeControl.category}
+          </span>
           {lobby!.isLocked && (
             <span style={{
               fontSize: 11,
