@@ -25,9 +25,10 @@ interface Props {
   myColor:       Color;
   isMyTurn:      boolean;
   onSquareClick: (sq: Square) => void;
+  cellSize?:     number;
 }
 
-export default function ChessBoard({ snapshot, validMoves, selected, myColor, isMyTurn, onSquareClick }: Props) {
+export default function ChessBoard({ snapshot, validMoves, selected, myColor, isMyTurn, onSquareClick, cellSize = CELL }: Props) {
   const flipped = myColor === 'black';
   // White: row 0 (black back rank) at top, row 7 (white back rank) at bottom
   // Black: row 7 (white back rank) at top, row 0 (black back rank) at bottom
@@ -70,7 +71,7 @@ export default function ChessBoard({ snapshot, validMoves, selected, myColor, is
                 key={c}
                 onClick={() => onSquareClick({ row: r, col: c })}
                 style={{
-                  width: CELL, height: CELL,
+                  width: cellSize, height: cellSize,
                   background: bg,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   cursor: isMyTurn ? 'pointer' : 'default',
@@ -93,7 +94,7 @@ export default function ChessBoard({ snapshot, validMoves, selected, myColor, is
                 {/* Valid move — dot hint */}
                 {isValidMove && !cell && (
                   <div style={{
-                    width: CELL * 0.28, height: CELL * 0.28, borderRadius: '50%',
+                    width: cellSize * 0.28, height: cellSize * 0.28, borderRadius: '50%',
                     background: 'rgba(0,0,0,0.22)',
                     position: 'absolute', pointerEvents: 'none',
                   }} />

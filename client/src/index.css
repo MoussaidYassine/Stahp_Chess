@@ -145,3 +145,58 @@ a:hover {
 }
 .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
 .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+/* ── Mobile responsive ─────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* Create pages (CreateGame, CreateLobby) */
+  .create-layout {
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .create-chat-panel {
+    flex: none !important;
+    width: 100% !important;
+    height: 60vh;
+    border-right: none !important;
+    border-bottom: 1px solid var(--border);
+  }
+  .create-preview-panel {
+    flex: none !important;
+    width: 100% !important;
+  }
+
+  /* Game page */
+  .game-layout {
+    flex-direction: column !important;
+    padding: 16px !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+  .game-board-col {
+    align-items: center !important;
+  }
+  .game-info-panel {
+    width: 100% !important;
+    position: static !important;
+  }
+
+  /* CustomGameDetail: piece preview row */
+  .piece-detail-row {
+    flex-direction: column !important;
+  }
+
+  /* CustomGameDetail: create lobby input+button row */
+  .lobby-create-row {
+    flex-direction: column !important;
+  }
+  .lobby-create-row button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Home hero */
+  .hero-title {
+    font-size: 26px !important;
+  }
+}

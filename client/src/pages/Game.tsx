@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo, type KeyboardEvent } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import type { Color, Square, WSMessage, CustomPieceDefinition, Lobby } from 'chess-powers-shared';
 import { Board } from '../engine/Board';
@@ -33,6 +33,23 @@ export default function Game() {
   const [boardSnapshot, setBoardSnapshot]   = useState<CellSnapshot[][]>(
     Array.from({ length: 8 }, () => Array(8).fill(null))
   );
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  const [chatMessages, setChatMessages] = useState<{ senderName: string; text: string; isMine: boolean }[]>([]);
+  const [chatInput, setChatInput]       = useState('');
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const cellSize = useMemo(() => {
+    // 48px accounts for rank labels + page padding on both sides
+    const available = windowWidth - 48;
+    return available < 704 ? Math.max(36, Math.floor(available / 8)) : 88;
+  }, [windowWidth]);
 
   // Global error trap for uncaught render/runtime errors
   useEffect(() => {
@@ -152,6 +169,8 @@ export default function Game() {
         } else {
           setPreGameError(msg.payload.message);
         }
+      } else if (msg.type === 'chat_message') {
+        setChatMessages(prev => [...prev, { ...msg.payload, isMine: false }]);
       }
     };
 
@@ -198,6 +217,22 @@ export default function Game() {
     setValidMoves([]);
   }, [currentTurn, selected, validMoves, gameOver]);
 
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatMessages]);
+
+  function sendChat() {
+    const text = chatInput.trim().slice(0, 200);
+    if (!text || !wsRef.current || !myColor) return;
+    wsRef.current.send(JSON.stringify({ type: 'chat_message', payload: { senderName: playerName, text } }));
+    setChatMessages(prev => [...prev, { senderName: playerName, text, isMine: true }]);
+    setChatInput('');
+  }
+
+  function handleChatKey(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') sendChat();
+  }
+
   function copyLobbyLink() {
     navigator.clipboard.writeText(`${window.location.origin}/lobbies/${lobbyId}`).then(() => {
       setLinkCopied(true);
@@ -232,7 +267,7 @@ export default function Game() {
   const customGameId = lobbyInfo?.customGameId;
 
   return (
-    <div style={{
+    <div className="game-layout" style={{
       display: 'flex',
       alignItems: 'flex-start',
       padding: '32px 24px',
@@ -241,7 +276,7 @@ export default function Game() {
       margin: '0 auto',
     }}>
       {/* ── Board column ── */}
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <div className="game-board-col" style={{ display: 'flex', flexDirection: 'column' }}>
         <PlayerStrip
           name={myColor ? opponentName : 'Waiting...'}
           color={myColor ? opponentColor : null}
@@ -256,12 +291,13 @@ export default function Game() {
             myColor={myColor}
             isMyTurn={isMyTurn}
             onSquareClick={handleSquareClick}
+            cellSize={cellSize}
           />
         ) : (
           /* ── Waiting room ── */
           <div style={{
-            width: 704 + 20,
-            height: 704,
+            width: cellSize * 8 + 20,
+            height: cellSize * 8,
             background: 'var(--surface)',
             border: '1px solid var(--border)',
             borderRadius: 8,
@@ -300,7 +336,7 @@ export default function Game() {
       </div>
 
       {/* ── Info panel ── */}
-      <div style={{
+      <div className="game-info-panel" style={{
         width: 280,
         display: 'flex',
         flexDirection: 'column',
@@ -384,6 +420,84 @@ export default function Game() {
             <ul style={{ paddingLeft: 16, color: 'var(--text-muted)', lineHeight: 1.7 }}>
               {pieceErrors.map((e, i) => <li key={i}>{e}</li>)}
             </ul>
+          </div>
+        )}
+
+        {/* Chat */}
+        {myColor && (
+          <div className="card" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            <div style={{
+              padding: '10px 14px',
+              borderBottom: '1px solid var(--border)',
+              fontSize: 13,
+              fontWeight: 600,
+              color: 'var(--text-muted)',
+            }}>
+              Chat
+            </div>
+            <div style={{
+              height: 180,
+              overflowY: 'auto',
+              padding: '10px 14px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+            }}>
+              {chatMessages.length === 0 ? (
+                <span style={{ fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>No messages yet.</span>
+              ) : (
+                chatMessages.map((m, i) => (
+                  <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: m.isMine ? 'flex-end' : 'flex-start' }}>
+                    <span style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 2 }}>{m.senderName}</span>
+                    <div style={{
+                      background: m.isMine ? 'var(--accent)' : 'var(--surface-2, #2a2a2a)',
+                      color: m.isMine ? '#fff' : 'var(--text)',
+                      borderRadius: m.isMine ? '10px 10px 2px 10px' : '10px 10px 10px 2px',
+                      padding: '6px 10px',
+                      fontSize: 13,
+                      maxWidth: '85%',
+                      wordBreak: 'break-word',
+                      lineHeight: 1.4,
+                    }}>
+                      {m.text}
+                    </div>
+                  </div>
+                ))
+              )}
+              <div ref={chatEndRef} />
+            </div>
+            <div style={{
+              borderTop: '1px solid var(--border)',
+              padding: '8px 10px',
+              display: 'flex',
+              gap: 6,
+            }}>
+              <input
+                value={chatInput}
+                onChange={e => setChatInput(e.target.value.slice(0, 200))}
+                onKeyDown={handleChatKey}
+                placeholder="Send a message…"
+                style={{
+                  flex: 1,
+                  background: 'var(--bg)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 6,
+                  padding: '6px 10px',
+                  fontSize: 13,
+                  color: 'var(--text)',
+                  outline: 'none',
+                  fontFamily: 'inherit',
+                }}
+              />
+              <button
+                className="btn-primary"
+                style={{ fontSize: 12, padding: '6px 10px', flexShrink: 0 }}
+                onClick={sendChat}
+                disabled={!chatInput.trim()}
+              >
+                Send
+              </button>
+            </div>
           </div>
         )}
 

@@ -53,13 +53,13 @@ export default function CreateLobby() {
   }
 
   return (
-    <div style={{
+    <div className="create-layout" style={{
       display: 'flex',
       height: 'calc(100vh - 56px)',
       overflow: 'hidden',
     }}>
       {/* ── Left: Chat ── */}
-      <div style={{
+      <div className="create-chat-panel" style={{
         flex: '0 0 60%',
         display: 'flex',
         flexDirection: 'column',
@@ -186,7 +186,7 @@ export default function CreateLobby() {
       </div>
 
       {/* ── Right: Preview ── */}
-      <div style={{
+      <div className="create-preview-panel" style={{
         flex: '0 0 40%',
         display: 'flex',
         flexDirection: 'column',

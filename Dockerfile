@@ -5,16 +5,16 @@ WORKDIR /app
 # Build tools required for better-sqlite3 native addon
 RUN apt-get update && apt-get install -y python3 make g++ && rm -rf /var/lib/apt/lists/*
 
-# Copy workspace manifests first so npm ci is cached unless deps change
+# Copy workspace manifests and shared types together so npm ci sees types.ts
 COPY package.json package-lock.json ./
-COPY shared/package.json ./shared/
+COPY shared/ ./shared/
+RUN echo "=== types.ts tail ===" && tail -5 /app/shared/types.ts
 COPY client/package.json ./client/
 COPY server/package.json ./server/
 
 RUN npm ci
 
-# Copy source
-COPY shared/ ./shared/
+# Copy remaining source
 COPY client/ ./client/
 COPY server/ ./server/
 

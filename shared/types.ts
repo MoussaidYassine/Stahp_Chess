@@ -33,7 +33,7 @@ export interface Lobby {
   isLocked: boolean;
 }
 
-// WebSocket message protocol
+// WebSocket message protocol — includes chat_message
 export type WSMessage =
   | { type: 'join_lobby';    payload: { lobbyId: string; playerName: string; password?: string } }
   | { type: 'game_start';    payload: { color: Color; pieces: CustomPieceDefinition[] } }
@@ -42,4 +42,5 @@ export type WSMessage =
   | { type: 'game_over';     payload: { winner: Color | 'draw'; reason: string } }
   | { type: 'opponent_left'; payload: Record<string, never> }
   | { type: 'lobby_closed';  payload: { reason: string } }
-  | { type: 'error';         payload: { message: string } };
+  | { type: 'error';         payload: { message: string } }
+  | { type: 'chat_message';  payload: { senderName: string; text: string } };

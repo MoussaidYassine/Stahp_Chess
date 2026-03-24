@@ -56,7 +56,7 @@ export default function Home() {
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '48px 24px' }}>
       {/* Hero */}
       <div style={{ textAlign: 'center', marginBottom: 56 }}>
-        <h1 style={{ fontSize: 40, fontWeight: 700, color: 'var(--text)', marginBottom: 12 }}>
+        <h1 className="hero-title" style={{ fontSize: 40, fontWeight: 700, color: 'var(--text)', marginBottom: 12 }}>
           Play Chess. <span style={{ color: 'var(--accent)' }}>Your Rules.</span>
         </h1>
         <p style={{ fontSize: 17, color: 'var(--text-muted)', maxWidth: 500, margin: '0 auto 24px' }}>
@@ -102,7 +102,7 @@ export default function Home() {
               </div>
             ) : (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
                   {lobbies.map(lobby => (
                     <LobbyCard
                       key={lobby.id}
@@ -124,7 +124,7 @@ export default function Home() {
               <EmptyGamesState onCreateClick={() => navigate('/create')} />
             ) : (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
                   {games.map(game => (
                     <GameTypeCard key={game.id} game={game} onClick={() => navigate(`/custom-games/${game.id}`)} />
                   ))}

@@ -99,7 +99,7 @@ export default function CustomGameDetail() {
                 borderRadius: 8,
                 padding: 16,
               }}>
-                <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+                <div className="piece-detail-row" style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
                   <PieceMovePreview code={piece.code} baseType={piece.baseType} name={piece.name} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
@@ -181,7 +181,7 @@ export default function CustomGameDetail() {
       {/* Create Lobby */}
       <div className="card">
         <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12, color: 'var(--text)' }}>Create a Lobby</h2>
-        <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
+        <div className="lobby-create-row" style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
           <input
             className="input"
             style={{ flex: 1 }}

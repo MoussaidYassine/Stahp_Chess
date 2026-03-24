@@ -63,10 +63,10 @@ export default function CreateGame() {
   }
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 56px)', overflow: 'hidden' }}>
+    <div className="create-layout" style={{ display: 'flex', height: 'calc(100vh - 56px)', overflow: 'hidden' }}>
 
       {/* ── Left: Chat ── */}
-      <div style={{
+      <div className="create-chat-panel" style={{
         flex: preview ? '0 0 60%' : '1',
         display: 'flex',
         flexDirection: 'column',
@@ -162,7 +162,7 @@ export default function CreateGame() {
 
       {/* ── Right: Preview (only shown after first agent response) ── */}
       {preview && (
-        <div style={{ flex: '0 0 40%', display: 'flex', flexDirection: 'column', overflowY: 'auto', padding: 24, gap: 16 }}>
+        <div className="create-preview-panel" style={{ flex: '0 0 40%', display: 'flex', flexDirection: 'column', overflowY: 'auto', padding: 24, gap: 16 }}>
           {/* Game name */}
           <div className="card">
             <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>

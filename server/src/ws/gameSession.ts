@@ -37,6 +37,8 @@ export function handleConnection(ws: WebSocket) {
       handleJoin(ws, msg.payload.lobbyId, msg.payload.playerName, msg.payload.password);
     } else if (msg.type === 'move') {
       handleMove(ws, msg.payload);
+    } else if (msg.type === 'chat_message') {
+      handleChat(ws, msg.payload);
     }
   });
 
@@ -125,6 +127,25 @@ function handleMove(ws: WebSocket, payload: { from: { row: number; col: number }
   }
 
   send(ws, { type: 'error', payload: { message: 'Not in a game' } });
+}
+
+function handleChat(ws: WebSocket, payload: { senderName: string; text: string }) {
+  const text = payload.text.trim().slice(0, 200);
+  if (!text) return;
+
+  for (const session of sessions.values()) {
+    const sender = session.players.find(p => p.ws === ws);
+    if (!sender) continue;
+
+    const opponent = session.players.find(p => p.ws !== ws);
+    if (opponent) {
+      send(opponent.ws, {
+        type: 'chat_message',
+        payload: { senderName: sender.name, text },
+      });
+    }
+    return;
+  }
 }
 
 function handleDisconnect(ws: WebSocket) {
