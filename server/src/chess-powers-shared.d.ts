@@ -42,6 +42,7 @@ declare module 'chess-powers-shared' {
     | { type: 'game_start';    payload: { color: Color; pieces: CustomPieceDefinition[] } }
     | { type: 'move';          payload: { from: Square; to: Square } }
     | { type: 'move_result';   payload: { from: Square; to: Square; currentTurn: Color } }
+    | { type: 'chat_message';  payload: { senderName: string; text: string } }
     | { type: 'game_over';     payload: { winner: Color | 'draw'; reason: string } }
     | { type: 'opponent_left'; payload: Record<string, never> }
     | { type: 'lobby_closed';  payload: { reason: string } }

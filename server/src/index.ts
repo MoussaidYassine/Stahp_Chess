@@ -1,6 +1,7 @@
 import { config } from 'dotenv';
 import { resolve } from 'path';
-config({ path: resolve(__dirname, '../../.env') });
+// Use process.cwd() so compiled output structure (tsc rootDir/outDir) doesn't affect prod paths.
+config({ path: resolve(process.cwd(), '.env') });
 import express from 'express';
 import cors from 'cors';
 import { WebSocketServer } from 'ws';
@@ -28,7 +29,7 @@ setInterval(closeExpiredLobbies, 60_000);
 
 // In production, serve the built React app (must come after API routes)
 if (process.env.NODE_ENV === 'production') {
-  const clientDist = resolve(__dirname, '../../client/dist');
+  const clientDist = resolve(process.cwd(), 'client/dist');
   app.use(express.static(clientDist));
   app.get('*', (_req, res) => res.sendFile(resolve(clientDist, 'index.html')));
 }

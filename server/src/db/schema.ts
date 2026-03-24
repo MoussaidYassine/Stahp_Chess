@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import path from 'path';
 
-const DB_PATH = process.env.DB_PATH ?? path.resolve(__dirname, '../../chess_powers.db');
+const DB_PATH = process.env.DB_PATH ?? path.resolve(process.cwd(), 'chess_powers.db');
 
 export const db = new Database(DB_PATH);
 

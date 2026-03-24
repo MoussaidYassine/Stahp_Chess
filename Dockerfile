@@ -38,4 +38,4 @@ ENV NODE_ENV=production
 ENV PORT=3001
 
 EXPOSE 3001
-CMD ["node", "server/dist/index.js"]
+CMD ["node", "server/dist/server/src/index.js"]
