@@ -14,6 +14,7 @@ export default function CreateLobby() {
   const [pending, setPending] = useState(false);
   const [preview, setPreview] = useState<{ lobbyName: string; pieces: CustomPieceDefinition[] } | null>(null);
   const [playerName, setPlayerName] = useState('');
+  const [expandedCode, setExpandedCode] = useState<number | null>(null);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
   async function handleSend() {
@@ -225,16 +226,62 @@ export default function CreateLobby() {
                     background: 'var(--surface2)',
                     border: '1px solid var(--border)',
                     borderRadius: 8,
-                    padding: '10px 14px',
+                    overflow: 'hidden',
                   }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                      <span style={{ fontSize: 18 }}>{BASE_SYMBOLS[p.baseType] ?? '♟'}</span>
-                      <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--text)' }}>{p.name}</span>
-                      <span className="badge badge-grey" style={{ fontSize: 10, marginLeft: 'auto' }}>
-                        {p.appliesTo === 'both' ? 'both' : p.appliesTo}
-                      </span>
+                    <div style={{ padding: '10px 14px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                        <span style={{ fontSize: 18 }}>{BASE_SYMBOLS[p.baseType] ?? '♟'}</span>
+                        <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--text)' }}>{p.name}</span>
+                        <span className="badge badge-grey" style={{ fontSize: 10 }}>
+                          {p.appliesTo === 'both' ? 'both' : p.appliesTo}
+                        </span>
+                        <button
+                          onClick={() => setExpandedCode(expandedCode === i ? null : i)}
+                          style={{
+                            marginLeft: 'auto',
+                            fontSize: 11,
+                            padding: '2px 8px',
+                            borderRadius: 4,
+                            border: '1px solid var(--border)',
+                            background: expandedCode === i ? 'var(--accent)' : 'transparent',
+                            color: expandedCode === i ? '#fff' : 'var(--text-muted)',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {expandedCode === i ? 'Hide code' : 'Edit code'}
+                        </button>
+                      </div>
+                      <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>{p.summary}</p>
                     </div>
-                    <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>{p.summary}</p>
+                    {expandedCode === i && (
+                      <div style={{ borderTop: '1px solid var(--border)' }}>
+                        <textarea
+                          spellCheck={false}
+                          value={p.code}
+                          onChange={e => {
+                            const updated = preview.pieces.map((piece, j) =>
+                              j === i ? { ...piece, code: e.target.value } : piece
+                            );
+                            setPreview({ ...preview, pieces: updated });
+                          }}
+                          style={{
+                            display: 'block',
+                            width: '100%',
+                            minHeight: 220,
+                            padding: '12px 14px',
+                            fontFamily: 'monospace',
+                            fontSize: 12,
+                            lineHeight: 1.6,
+                            background: '#0d0d0d',
+                            color: '#e8e8e8',
+                            border: 'none',
+                            resize: 'vertical',
+                            outline: 'none',
+                            boxSizing: 'border-box',
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

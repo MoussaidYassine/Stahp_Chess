@@ -129,7 +129,10 @@ export default function Game() {
             try { moving.onCapture(captured, board); } catch(e) { console.error('[move_result] onCapture threw:', e); }
           }
           console.log('[move_result] calling movePiece');
-          board.movePiece(from, to);
+          // Only move if onCapture didn't already reposition the piece (e.g. ally swap)
+          if (board.getSquare(from.row, from.col) === moving) {
+            board.movePiece(from, to);
+          }
           console.log('[move_result] movePiece done, calling boardToSnapshot');
           const snap = boardToSnapshot(board);
           console.log('[move_result] snapshot ok, updating state');
@@ -237,6 +240,15 @@ export default function Game() {
     const clicked = board.getSquare(sq.row, sq.col);
     console.log('[click] sq', sq, '| piece', clicked?.type, clicked?.color);
 
+    // Check valid move FIRST — a selected piece may target an ally square (e.g. swap)
+    if (selected && validMoves.some(m => m.row === sq.row && m.col === sq.col)) {
+      const msg: WSMessage = { type: 'move', payload: { from: selected, to: sq } };
+      wsRef.current?.send(JSON.stringify(msg));
+      setSelected(null);
+      setValidMoves([]);
+      return;
+    }
+
     if (clicked && clicked.color === myColorRef.current) {
       console.log('[click] selecting piece, computing legal moves');
       let legalMoves: Square[] = [];
@@ -248,14 +260,6 @@ export default function Game() {
       console.log('[click] legal moves count:', legalMoves.length);
       setSelected(sq);
       setValidMoves(legalMoves);
-      return;
-    }
-
-    if (selected && validMoves.some(m => m.row === sq.row && m.col === sq.col)) {
-      const msg: WSMessage = { type: 'move', payload: { from: selected, to: sq } };
-      wsRef.current?.send(JSON.stringify(msg));
-      setSelected(null);
-      setValidMoves([]);
       return;
     }
 
